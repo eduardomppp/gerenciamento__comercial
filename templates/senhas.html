@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Senhas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f4f7fc;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        h1 {
+            color: #022855;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        h2 {
+            color: #022855;
+            font-size: 1.6em;
+            margin-bottom: 20px;
+        }
+
+        form {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            max-width: 600px;
+            width: 100%;
+            text-align: left;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            color: #022855;
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 1em;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #00aaf8;
+            outline: none;
+        }
+
+        button {
+            background-color: #022855;
+            color: #fff;
+            font-size: 1.1em;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #00aaf8;
+            transform: scale(1.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 40px;
+            max-width: 900px;
+            margin-bottom: 20px;
+        }
+
+        table th,
+        table td {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        table th {
+            background-color: #022855;
+            color: #ffffff;
+            font-size: 1.1em;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        table tr:hover {
+            background-color: #e6f0fa;
+        }
+
+        .senha-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .senha-mascarada {
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+
+        .toggle-senha {
+            cursor: pointer;
+            color: #022855;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-senha:hover {
+            color: #00aaf8;
+            transform: scale(1.1);
+        }
+
+        .action-button {
+            background-color: #dc3545;
+            color: #fff;
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            margin: 2px;
+        }
+
+        .action-button:hover {
+            background-color: #c82333;
+            transform: scale(1.05);
+        }
+
+        .edit-button {
+            background-color: #ffc107;
+            color: #000;
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            margin: 2px;
+        }
+
+        .edit-button:hover {
+            background-color: #e0a800;
+            transform: scale(1.05);
+        }
+
+        .flash-message {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .flash-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .flash-error {
+            background-color: #f8d7da;
+            color: #8f8606;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto;
+            padding: 25px;
+            border: 1px solid #888;
+            border-radius: 10px;
+            width: 450px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .modal-btn-confirm {
+            background-color: #022855;
+            color: white;
+        }
+
+        .modal-btn-confirm:hover {
+            background-color: #00aaf8;
+        }
+
+        .modal-btn-cancel {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .modal-btn-cancel:hover {
+            background-color: #5a6268;
+        }
+
+        .modal-btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .modal-btn-delete:hover {
+            background-color: #c82333;
+        }
+
+        .modal-btn-edit {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .modal-btn-edit:hover {
+            background-color: #e0a800;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .info-text {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .modal-label {
+            text-align: left;
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #022855;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            form {
+                padding: 15px;
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.4em;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20% auto;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Gerenciamento de Senhas</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash-message flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <h2>Adicionar Nova Senha</h2>
+    <form method="POST" action="{{ url_for('routes_bp.adicionar_senha') }}">
+        <label for="usuario">Usuário:</label>
+        <input type="text" id="usuario" name="usuario" required pattern="[a-zA-Z0-9._-]+"
+            title="Use letras, números, pontos, hífens ou sublinhados.">
+
+        <label for="senha">Senha:</label>
+        <input type="password" id="senha" name="senha" required minlength="6"
+            pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[\W_]).*"
+            title="A senha deve conter pelo menos 6 caracteres, uma letra maiúscula, um número e um caractere especial."
+            placeholder="Mínimo 6 caracteres">
+
+        <label for="pagina">Nível de Acesso:</label>
+        <select id="pagina" name="pagina" required onchange="togglePaginaPersonalizada()">
+            <option value="menu_master.html">Master</option>
+            <option value="menu_analista.html">Analista Nivel 1</option>
+            <option value="menu_analista2.html">Analista Nivel 2</option>
+            <option value="outro">Outro</option>
+        </select>
+
+        <label for="pagina_personalizada" id="pagina_personalizada_label" style="display:none;">Digite a página:</label>
+        <input type="text" id="pagina_personalizada" name="pagina_personalizada" style="display:none;"
+            pattern=".*\.html" title="A página deve terminar com '.html'." placeholder="Exemplo: menu_analista.html">
+
+        <label for="empresa">Empresa:</label>
+        <select id="empresa" name="empresa" required>
+            <option value="">Selecione uma empresa</option>
+            <option value="BRASILCARD">BRASILCARD</option>
+            <option value="VISA">VISA</option>
+        </select>
+
+        <button type="submit">Adicionar</button>
+    </form>
+
+    <h2>Lista de Senhas</h2>
+    {% if senhas %}
+    <table>
+        <thead>
+            <tr>
+                <th>Usuário</th>
+                <th>Senha</th>
+                <th>Página</th>
+                <th>Empresa</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usuario, dados in senhas.items() %}
+            <tr>
+                <td>{{ usuario }}</td>
+                <td>
+                    <div class="senha-container">
+                        <span id="senha-{{ loop.index }}" class="senha-mascarada">••••••</span>
+                        <i class="fas fa-eye toggle-senha"
+                            onclick="solicitarSenhaMestra({{ loop.index }}, '{{ dados.senha }}')"></i>
+                    </div>
+                </td>
+                <td>{{ dados.pagina }}</td>
+                <td>{{ dados.empresa }}</td>
+                <td>
+                    <div class="button-group">
+                        <button class="edit-button"
+                            onclick="editarUsuario('{{ usuario }}', '{{ dados.senha }}', '{{ dados.pagina }}', '{{ dados.empresa }}')">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="action-button" onclick="confirmarExclusao('{{ usuario }}')">
+                            <i class="fas fa-trash"></i> Excluir
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Nenhum usuário cadastrado.</p>
+    {% endif %}
+
+    <!-- Modal para senha mestra (visualizar senha) -->
+    <div id="senhaMestraModal" class="modal">
+        <div class="modal-content">
+            <h3>Autenticação Necessária</h3>
+            <p>Digite a senha mestra para revelar a senha:</p>
+            <input type="password" id="senhaMestraInput" class="modal-input" placeholder="Senha mestra">
+            <div id="erroSenhaMestra" class="error-message" style="display: none;">Senha mestra incorreta!</div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-confirm" onclick="verificarSenhaMestra()">Confirmar</button>
+                <button class="modal-btn modal-btn-cancel" onclick="fecharModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para confirmar exclusão -->
+    <div id="confirmarExclusaoModal" class="modal">
+        <div class="modal-content">
+            <h3>Confirmar Exclusão</h3>
+            <p id="mensagemExclusao">Digite a senha mestra para confirmar a exclusão do usuário:</p>
+            <input type="password" id="senhaMestraExclusaoInput" class="modal-input" placeholder="Senha mestra">
+            <div id="erroSenhaMestraExclusao" class="error-message" style="display: none;">Senha mestra incorreta!</div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-delete" onclick="verificarSenhaMestraExclusao()">Confirmar
+                    Exclusão</button>
+                <button class="modal-btn modal-btn-cancel" onclick="fecharModalExclusao()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar usuário -->
+    <div id="editarUsuarioModal" class="modal">
+        <div class="modal-content">
+            <h3>Editar Usuário</h3>
+            <p>Editando usuário: <strong id="usuarioEditando"></strong></p>
+
+            <form id="formEditar" method="POST" action="">
+                <label class="modal-label" for="editarSenha">Nova Senha:</label>
+                <input type="password" id="editarSenha" name="senha" class="modal-input" required minlength="6"
+                    pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[\W_]).*"
+                    title="A senha deve conter pelo menos 6 caracteres, uma letra maiúscula, um número e um caractere especial."
+                    placeholder="Mínimo 6 caracteres">
+
+                <label class="modal-label" for="editarPagina">Nova Página:</label>
+                <select id="editarPagina" name="pagina" class="modal-input" required
+                    onchange="toggleEditarPaginaPersonalizada()">
+                    <option value="menu_master.html">Master</option>
+                    <option value="menu_analista.html">Analista Nivel 1</option>
+                    <option value="menu_analista2.html">Analista Nivel 2</option>
+                    <option value="menu_adm.html">Administrativo</option>
+                    <option value="outro">Outro</option>
+                </select>
+
+                <label class="modal-label" for="editarPaginaPersonalizada" id="editarPaginaPersonalizadaLabel"
+                    style="display:none;">Digite a página personalizada:</label>
+                <input type="text" id="editarPaginaPersonalizada" name="pagina_personalizada" class="modal-input"
+                    style="display:none;" pattern=".*\.html" title="A página deve terminar com '.html'."
+                    placeholder="Exemplo: menu_analista.html">
+
+                <label class="modal-label" for="editarEmpresa">Nova Empresa:</label>
+                <select id="editarEmpresa" name="empresa" class="modal-input" required>
+                    <option value="">Selecione uma empresa</option>
+                    <option value="BRASILCARD">BRASILCARD</option>
+                    <option value="VISA">VISA</option>
+                </select>
+
+                <label class="modal-label" for="senhaMestraEdicao">Senha Mestra para Confirmar:</label>
+                <input type="password" id="senhaMestraEdicao" class="modal-input" placeholder="Digite a senha mestra"
+                    required>
+
+                <div id="erroSenhaMestraEdicao" class="error-message" style="display: none;">Senha mestra incorreta!
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="modal-btn modal-btn-edit" onclick="verificarSenhaMestraEdicao()">Salvar
+                        Alterações</button>
+                    <button type="button" class="modal-btn modal-btn-cancel"
+                        onclick="fecharModalEdicao()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Senha mestra (em um sistema real, isso deveria estar no backend)
+        const SENHA_MESTRA = "122004"; // Senha mestra fixa como solicitado
+
+        let indiceSenhaAtual = null;
+        let senhaRealAtual = null;
+        let usuarioExclusaoAtual = null;
+        let usuarioEdicaoAtual = null;
+
+        function togglePaginaPersonalizada() {
+            const paginaSelecionada = document.getElementById('pagina').value;
+            const paginaPersonalizadaInput = document.getElementById('pagina_personalizada');
+            const paginaPersonalizadaLabel = document.getElementById('pagina_personalizada_label');
+
+            if (paginaSelecionada === 'outro') {
+                paginaPersonalizadaInput.style.display = 'block';
+                paginaPersonalizadaLabel.style.display = 'block';
+            } else {
+                paginaPersonalizadaInput.style.display = 'none';
+                paginaPersonalizadaLabel.style.display = 'none';
+                paginaPersonalizadaInput.value = '';
+            }
+        }
+
+        function toggleEditarPaginaPersonalizada() {
+            const paginaSelecionada = document.getElementById('editarPagina').value;
+            const paginaPersonalizadaInput = document.getElementById('editarPaginaPersonalizada');
+            const paginaPersonalizadaLabel = document.getElementById('editarPaginaPersonalizadaLabel');
+
+            if (paginaSelecionada === 'outro') {
+                paginaPersonalizadaInput.style.display = 'block';
+                paginaPersonalizadaLabel.style.display = 'block';
+            } else {
+                paginaPersonalizadaInput.style.display = 'none';
+                paginaPersonalizadaLabel.style.display = 'none';
+                paginaPersonalizadaInput.value = '';
+            }
+        }
+
+        function solicitarSenhaMestra(indice, senhaReal) {
+            indiceSenhaAtual = indice;
+            senhaRealAtual = senhaReal;
+
+            // Limpa campos do modal
+            document.getElementById('senhaMestraInput').value = '';
+            document.getElementById('erroSenhaMestra').style.display = 'none';
+
+            // Mostra o modal
+            document.getElementById('senhaMestraModal').style.display = 'block';
+        }
+
+        function fecharModal() {
+            document.getElementById('senhaMestraModal').style.display = 'none';
+            indiceSenhaAtual = null;
+            senhaRealAtual = null;
+        }
+
+        function verificarSenhaMestra() {
+            const senhaMestraDigitada = document.getElementById('senhaMestraInput').value;
+
+            if (senhaMestraDigitada === SENHA_MESTRA) {
+                // Senha mestra correta - revela a senha
+                const elementoSenha = document.getElementById(`senha-${indiceSenhaAtual}`);
+                if (elementoSenha) {
+                    elementoSenha.textContent = senhaRealAtual;
+
+                    // Muda o ícone para indicar que a senha está visível
+                    const icone = elementoSenha.nextElementSibling;
+                    icone.classList.remove('fa-eye');
+                    icone.classList.add('fa-eye-slash');
+
+                    // Configura para esconder a senha após 5 segundos
+                    setTimeout(() => {
+                        if (elementoSenha.textContent !== '••••••') {
+                            elementoSenha.textContent = '••••••';
+                            icone.classList.remove('fa-eye-slash');
+                            icone.classList.add('fa-eye');
+                        }
+                    }, 5000);
+                }
+                fecharModal();
+            } else {
+                // Senha mestra incorreta
+                document.getElementById('erroSenhaMestra').style.display = 'block';
+                document.getElementById('senhaMestraInput').value = '';
+            }
+        }
+
+        // Funções para exclusão com senha mestra
+        function confirmarExclusao(usuario) {
+            usuarioExclusaoAtual = usuario;
+
+            // Limpa campos do modal de exclusão
+            document.getElementById('senhaMestraExclusaoInput').value = '';
+            document.getElementById('erroSenhaMestraExclusao').style.display = 'none';
+            document.getElementById('mensagemExclusao').textContent = `Digite a senha mestra para confirmar a exclusão do usuário "${usuario}":`;
+
+            // Mostra o modal de exclusão
+            document.getElementById('confirmarExclusaoModal').style.display = 'block';
+        }
+
+        function fecharModalExclusao() {
+            document.getElementById('confirmarExclusaoModal').style.display = 'none';
+            usuarioExclusaoAtual = null;
+        }
+
+        function verificarSenhaMestraExclusao() {
+            const senhaMestraDigitada = document.getElementById('senhaMestraExclusaoInput').value;
+
+            if (senhaMestraDigitada === SENHA_MESTRA) {
+                // Senha mestra correta - procede com a exclusão
+                excluirUsuario(usuarioExclusaoAtual);
+            } else {
+                // Senha mestra incorreta
+                document.getElementById('erroSenhaMestraExclusao').style.display = 'block';
+                document.getElementById('senhaMestraExclusaoInput').value = '';
+            }
+        }
+
+        function excluirUsuario(usuario) {
+            // Cria um formulário dinamicamente para enviar a requisição de exclusão
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/excluir_senha/${usuario}`;
+            form.style.display = 'none';
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Funções para edição
+        function editarUsuario(usuario, senhaAtual, paginaAtual, empresaAtual) {
+            usuarioEdicaoAtual = usuario;
+
+            // Preenche o modal com os dados atuais
+            document.getElementById('usuarioEditando').textContent = usuario;
+            document.getElementById('editarSenha').value = senhaAtual;
+
+            // Configura o select de página
+            const selectPagina = document.getElementById('editarPagina');
+            const optionExistente = Array.from(selectPagina.options).find(opt => opt.value === paginaAtual);
+
+            if (optionExistente) {
+                selectPagina.value = paginaAtual;
+                document.getElementById('editarPaginaPersonalizada').style.display = 'none';
+                document.getElementById('editarPaginaPersonalizadaLabel').style.display = 'none';
+            } else {
+                selectPagina.value = 'outro';
+                document.getElementById('editarPaginaPersonalizada').style.display = 'block';
+                document.getElementById('editarPaginaPersonalizadaLabel').style.display = 'block';
+                document.getElementById('editarPaginaPersonalizada').value = paginaAtual;
+            }
+
+            // Configura o select de empresa
+            document.getElementById('editarEmpresa').value = empresaAtual;
+
+            // Limpa campos de senha mestra
+            document.getElementById('senhaMestraEdicao').value = '';
+            document.getElementById('erroSenhaMestraEdicao').style.display = 'none';
+
+            // Configura a ação do formulário
+            document.getElementById('formEditar').action = `/editar_senha/${usuario}`;
+
+            // Mostra o modal
+            document.getElementById('editarUsuarioModal').style.display = 'block';
+        }
+
+        function fecharModalEdicao() {
+            document.getElementById('editarUsuarioModal').style.display = 'none';
+            usuarioEdicaoAtual = null;
+        }
+
+        function verificarSenhaMestraEdicao() {
+            const senhaMestraDigitada = document.getElementById('senhaMestraEdicao').value;
+
+            if (senhaMestraDigitada === SENHA_MESTRA) {
+                // Senha mestra correta - procede com a edição
+                document.getElementById('formEditar').submit();
+            } else {
+                // Senha mestra incorreta
+                document.getElementById('erroSenhaMestraEdicao').style.display = 'block';
+                document.getElementById('senhaMestraEdicao').value = '';
+            }
+        }
+
+        // Fecha o modal se clicar fora dele
+        window.onclick = function (event) {
+            const modalSenha = document.getElementById('senhaMestraModal');
+            const modalExclusao = document.getElementById('confirmarExclusaoModal');
+            const modalEdicao = document.getElementById('editarUsuarioModal');
+
+            if (event.target === modalSenha) {
+                fecharModal();
+            }
+            if (event.target === modalExclusao) {
+                fecharModalExclusao();
+            }
+            if (event.target === modalEdicao) {
+                fecharModalEdicao();
+            }
+        }
+
+        // Permite pressionar Enter nos campos de senha dos modais
+        document.getElementById('senhaMestraInput').addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                verificarSenhaMestra();
+            }
+        });
+
+        document.getElementById('senhaMestraExclusaoInput').addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                verificarSenhaMestraExclusao();
+            }
+        });
+
+        document.getElementById('senhaMestraEdicao').addEventListener('keypress', function (event) {
+            if (event.key === 'Enter') {
+                verificarSenhaMestraEdicao();
+            }
+        });
+
+        // Inicializa o estado do campo página personalizada
+        togglePaginaPersonalizada();
+
+        (function () {
+            'use strict';
+
+            // Prevenir inspeção
+            function preventInspection() {
+                // Bloquear clique direito
+                document.addEventListener('contextmenu', function (e) {
+                    e.preventDefault();
+                    return false;
+                });
+
+                // Bloquear teclas de atalho
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'F12' ||
+                        (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+                        (e.ctrlKey && e.key === 'U')) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+
+                // Detectar DevTools
+                let devtoolsOpen = false;
+                const threshold = 160;
+
+                setInterval(function () {
+                    const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+                    const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+
+                    if (widthThreshold || heightThreshold) {
+                        if (!devtoolsOpen) {
+                            devtoolsOpen = true;
+                            // alert('DevTools detectado!');
+                            // Opção: redirecionar ou recarregar
+                            // window.location.href = 'about:blank';
+                        }
+                    } else {
+                        devtoolsOpen = false;
+                    }
+                }, 1000);
+            }
+
+            // Iniciar proteção quando página carregar
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', preventInspection);
+            } else {
+                preventInspection();
+            }
+        })();
+    </script>
+</body>
+
+
+</html>

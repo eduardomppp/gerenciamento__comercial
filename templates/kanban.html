@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban | Gerenciador de Tarefas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --todo-color: #FF6B6B;
+            --in-progress-color: #4ECDC4;
+            --done-color: #77DD77;
+            --primary-color: #022855;
+            --dark-color: #000864;
+            --gray-color: #ADB5BD;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body,
+        html {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F5F7FF;
+            margin: 0;
+            padding: 0;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .add-task-container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .add-task {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .add-task input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .add-task select {
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .add-task button {
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-task button:hover {
+            background-color: #93f835;
+        }
+
+        .kanban-container {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .kanban-column {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .kanban-column h2 {
+            text-align: center;
+            padding: 12px;
+            color: white;
+            border-radius: 8px;
+            margin: -20px -20px 20px -20px;
+            font-size: 1.2rem;
+        }
+
+        .todo-column h2 {
+            background-color: var(--todo-color);
+        }
+
+        .in-progress-column h2 {
+            background-color: var(--in-progress-color);
+        }
+
+        .done-column h2 {
+            background-color: var(--done-color);
+        }
+
+        .task-count {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            line-height: 25px;
+            text-align: center;
+            margin-left: 8px;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            min-height: 100px;
+        }
+
+        .task-list li {
+            background-color: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .task-list li.todo {
+            border-left-color: var(--todo-color);
+        }
+
+        .task-list li.in-progress {
+            border-left-color: var(--in-progress-color);
+        }
+
+        .task-list li.done {
+            border-left-color: var(--done-color);
+        }
+
+        .task-text {
+            flex: 1;
+            margin-right: 10px;
+            word-break: break-word;
+            font-size: 14px;
+        }
+
+        .task-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .copy-btn,
+        .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .copy-btn {
+            color: var(--primary-color);
+        }
+
+        .copy-btn:hover {
+            background-color: rgba(0, 155, 83, 0.1);
+            transform: scale(1.1);
+        }
+
+        .delete-btn {
+            color: var(--todo-color);
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(255, 107, 107, 0.1);
+            transform: scale(1.1);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--gray-color);
+            padding: 20px;
+        }
+
+        /* Mensagem de cópia */
+        .copy-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1rem;
+            z-index: 1000;
+            animation: slideUp 2s ease-out forwards;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideUp {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+
+            20% {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+
+            80% {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -20px);
+            }
+        }
+
+        .flashes {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 500px;
+            z-index: 1000;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .alert-success {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .alert-error {
+            background-color: #F44336;
+            color: white;
+        }
+
+        .alert-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+                <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="header">
+            <h1>Kanban Board</h1>
+            <p>Clique no 📋 para copiar o texto</p>
+        </div>
+
+        <div class="add-task-container">
+            <div class="add-task">
+                <h3>Nova Tarefa:</h3>
+                <input type="text" id="task_name" placeholder="Digite a descrição da tarefa..." required>
+                <select id="status">
+                    <option value="A Fazer">A Fazer</option>
+                    <option value="Em Progresso">Em Progresso</option>
+                    <option value="Concluído">Concluído</option>
+                </select>
+                <button onclick="addTask()">
+                    <i class="fas fa-plus"></i> Adicionar
+                </button>
+            </div>
+        </div>
+
+        <div class="kanban-container">
+            <div class="kanban-column todo-column" id="todo-column" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h2>A Fazer <span class="task-count" id="todo-count">0</span></h2>
+                <ul id="todo-list" class="task-list" data-status="A Fazer">
+                    <li class="empty-state">Nenhuma tarefa pendente</li>
+                </ul>
+            </div>
+
+            <div class="kanban-column in-progress-column" id="in-progress-column" ondrop="drop(event)"
+                ondragover="allowDrop(event)">
+                <h2>Em Progresso <span class="task-count" id="in-progress-count">0</span></h2>
+                <ul id="in-progress-list" class="task-list" data-status="Em Progresso">
+                    <li class="empty-state">Nenhuma tarefa em progresso</li>
+                </ul>
+            </div>
+
+            <div class="kanban-column done-column" id="done-column" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <h2>Concluído <span class="task-count" id="done-count">0</span></h2>
+                <ul id="done-list" class="task-list" data-status="Concluído">
+                    <li class="empty-state">Nenhuma tarefa concluída</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadTasks() {
+            fetch('/tasks')
+                .then(response => response.json())
+                .then(data => {
+                    let tasks = data.tasks;
+
+                    const todoList = document.getElementById('todo-list');
+                    const inProgressList = document.getElementById('in-progress-list');
+                    const doneList = document.getElementById('done-list');
+
+                    todoList.innerHTML = '';
+                    inProgressList.innerHTML = '';
+                    doneList.innerHTML = '';
+
+                    let todoCount = 0;
+                    let inProgressCount = 0;
+                    let doneCount = 0;
+
+                    if (tasks.length === 0) {
+                        todoList.innerHTML = '<li class="empty-state">Nenhuma tarefa pendente</li>';
+                        inProgressList.innerHTML = '<li class="empty-state">Nenhuma tarefa em progresso</li>';
+                        doneList.innerHTML = '<li class="empty-state">Nenhuma tarefa concluída</li>';
+                        return;
+                    }
+
+                    tasks.forEach(task => {
+                        let taskItem = document.createElement('li');
+                        taskItem.className = task.status === 'A Fazer' ? 'todo' :
+                            task.status === 'Em Progresso' ? 'in-progress' : 'done';
+
+                        let taskText = document.createElement('span');
+                        taskText.className = 'task-text';
+                        taskText.textContent = task.task_name;
+
+                        let buttonsContainer = document.createElement('div');
+                        buttonsContainer.className = 'task-buttons';
+
+                        // Botão de cópia
+                        let copyButton = document.createElement('button');
+                        copyButton.innerHTML = '<i class="fas fa-copy"></i>';
+                        copyButton.classList.add('copy-btn');
+                        copyButton.title = 'Copiar texto';
+                        copyButton.onclick = function (e) {
+                            e.stopPropagation();
+                            // Chama a função de copiar passando o texto
+                            copyTextToClipboard(task.task_name);
+                        };
+
+                        let deleteButton = document.createElement('button');
+                        deleteButton.innerHTML = '<i class="fas fa-times"></i>';
+                        deleteButton.classList.add('delete-btn');
+                        deleteButton.title = 'Excluir tarefa';
+                        deleteButton.onclick = function (e) {
+                            e.stopPropagation();
+                            deleteTask(task.id);
+                        };
+
+                        buttonsContainer.appendChild(copyButton);
+                        buttonsContainer.appendChild(deleteButton);
+
+                        taskItem.appendChild(taskText);
+                        taskItem.appendChild(buttonsContainer);
+
+                        taskItem.setAttribute('draggable', 'true');
+                        taskItem.setAttribute('id', `task-${task.id}`);
+                        taskItem.setAttribute('ondragstart', 'drag(event)');
+                        taskItem.dataset.id = task.id;
+
+                        if (task.status === 'A Fazer') {
+                            todoList.appendChild(taskItem);
+                            todoCount++;
+                        } else if (task.status === 'Em Progresso') {
+                            inProgressList.appendChild(taskItem);
+                            inProgressCount++;
+                        } else if (task.status === 'Concluído') {
+                            doneList.appendChild(taskItem);
+                            doneCount++;
+                        }
+                    });
+
+                    document.getElementById('todo-count').textContent = todoCount;
+                    document.getElementById('in-progress-count').textContent = inProgressCount;
+                    document.getElementById('done-count').textContent = doneCount;
+
+                    if (todoCount === 0) todoList.innerHTML = '<li class="empty-state">Nenhuma tarefa pendente</li>';
+                    if (inProgressCount === 0) inProgressList.innerHTML = '<li class="empty-state">Nenhuma tarefa em progresso</li>';
+                    if (doneCount === 0) doneList.innerHTML = '<li class="empty-state">Nenhuma tarefa concluída</li>';
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Função SIMPLES e DIRETA para copiar
+        function copyTextToClipboard(text) {
+            if (!text) {
+                alert('Não há texto para copiar!');
+                return;
+            }
+
+            console.log('Tentando copiar:', text); // Debug
+
+            // Método 1: Usando a API moderna do clipboard
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => {
+                        showCopySuccess('Texto copiado com sucesso!');
+                    })
+                    .catch(err => {
+                        console.error('Erro no método moderno:', err);
+                        // Se falhar, tenta o método alternativo
+                        fallbackCopyMethod(text);
+                    });
+            } else {
+                // Se não tiver API moderna, usa o método alternativo
+                fallbackCopyMethod(text);
+            }
+        }
+
+        // Método alternativo (funciona em quase todos os navegadores)
+        function fallbackCopyMethod(text) {
+            try {
+                // Cria um elemento textarea temporário
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                textarea.style.left = '0';
+                textarea.style.top = '0';
+                document.body.appendChild(textarea);
+
+                // Seleciona o texto
+                textarea.focus();
+                textarea.select();
+
+                // Tenta copiar
+                const successful = document.execCommand('copy');
+
+                // Remove o textarea
+                document.body.removeChild(textarea);
+
+                if (successful) {
+                    showCopySuccess('Texto copiado com sucesso!');
+                } else {
+                    alert('Não foi possível copiar o texto. Selecione manualmente.');
+                }
+            } catch (err) {
+                console.error('Erro no método alternativo:', err);
+                alert('Erro ao copiar. Selecione o texto manualmente.');
+            }
+        }
+
+        // Mostra mensagem de sucesso
+        function showCopySuccess(message) {
+            // Remove mensagens anteriores
+            const oldMessage = document.querySelector('.copy-message');
+            if (oldMessage) oldMessage.remove();
+
+            // Cria nova mensagem
+            const messageEl = document.createElement('div');
+            messageEl.className = 'copy-message';
+            messageEl.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+            document.body.appendChild(messageEl);
+
+            // Remove após 2 segundos
+            setTimeout(() => {
+                if (messageEl.parentNode) {
+                    messageEl.remove();
+                }
+            }, 2000);
+        }
+
+        function addTask() {
+            const taskInput = document.getElementById('task_name');
+            const task_name = taskInput.value.trim();
+            const status = document.getElementById('status').value || 'A Fazer';
+
+            if (!task_name) {
+                alert('Digite uma descrição para a tarefa');
+                taskInput.focus();
+                return;
+            }
+
+            fetch('/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    task_name: task_name,
+                    status: status
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    taskInput.value = '';
+                    taskInput.focus();
+                    loadTasks();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Erro ao adicionar tarefa');
+                });
+        }
+
+        function deleteTask(id) {
+            if (!confirm('Tem certeza que deseja excluir esta tarefa?')) return;
+
+            fetch(`/tasks/${id}`, {
+                method: 'DELETE',
+            })
+                .then(response => response.json())
+                .then(data => {
+                    loadTasks();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Erro ao excluir tarefa');
+                });
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+
+        function drag(event) {
+            event.dataTransfer.setData('text', event.target.id);
+        }
+
+        function drop(event) {
+            event.preventDefault();
+
+            const data = event.dataTransfer.getData("text");
+            const droppedTask = document.getElementById(data);
+
+            if (!droppedTask) return;
+
+            let newStatus;
+            if (event.currentTarget.id === 'todo-column') {
+                newStatus = 'A Fazer';
+            } else if (event.currentTarget.id === 'in-progress-column') {
+                newStatus = 'Em Progresso';
+            } else if (event.currentTarget.id === 'done-column') {
+                newStatus = 'Concluído';
+            }
+
+            fetch(`/tasks/${droppedTask.dataset.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ status: newStatus })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    loadTasks();
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        window.onload = loadTasks;
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('task_name').focus();
+        });
+    </script>
+</body>
+
+</html>

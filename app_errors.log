@@ -1,0 +1,36 @@
+2026-03-17 23:02:20 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:20] "GET /menu_master HTTP/1.1" 200 -
+2026-03-17 23:02:20 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:20] "GET /dashboard HTTP/1.1" 200 -
+2026-03-17 23:02:41 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:41] "GET /menu_master HTTP/1.1" 200 -
+2026-03-17 23:02:41 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:41] "GET /dashboard HTTP/1.1" 200 -
+2026-03-17 23:02:48 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:48] "GET /kanban HTTP/1.1" 200 -
+2026-03-17 23:02:49 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:49] "GET /tasks HTTP/1.1" 200 -
+2026-03-17 23:02:49 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:49] "GET /registros_acesso HTTP/1.1" 200 -
+2026-03-17 23:02:50 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:50] "GET /senhas HTTP/1.1" 200 -
+2026-03-17 23:02:51 - INFO - 127.0.0.1 - - [17/Mar/2026 23:02:51] "GET /dashboard HTTP/1.1" 200 -
+2026-03-17 23:03:13 - INFO -  * Detected change in 'c:\\Users\\Eduardo Prado\\OneDrive\\Documentos\\Projetos\\Sistema Comercial\\app.py', reloading
+2026-03-17 23:03:13 - INFO -  * Restarting with stat
+2026-03-17 23:03:14 - WARNING -  * Debugger is active!
+2026-03-17 23:03:14 - INFO -  * Debugger PIN: 955-990-063
+2026-03-17 23:07:25 - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.12:5000
+2026-03-17 23:07:25 - INFO - [33mPress CTRL+C to quit[0m
+2026-03-17 23:07:25 - INFO -  * Restarting with stat
+2026-03-17 23:07:26 - WARNING -  * Debugger is active!
+2026-03-17 23:07:26 - INFO -  * Debugger PIN: 955-990-063
+2026-03-17 23:07:27 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:27] "GET /menu_master HTTP/1.1" 200 -
+2026-03-17 23:07:27 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:27] "GET /dashboard HTTP/1.1" 200 -
+2026-03-17 23:07:28 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:28] "GET /menu_master HTTP/1.1" 200 -
+2026-03-17 23:07:28 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:28] "GET /dashboard HTTP/1.1" 200 -
+2026-03-17 23:07:30 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:30] "GET /kanban HTTP/1.1" 200 -
+2026-03-17 23:07:31 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:31] "GET /tasks HTTP/1.1" 200 -
+2026-03-17 23:07:33 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:33] "GET /registros_acesso HTTP/1.1" 200 -
+2026-03-17 23:07:35 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:35] "GET /senhas HTTP/1.1" 200 -
+2026-03-17 23:07:37 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:37] "GET /dashboard HTTP/1.1" 200 -
+2026-03-17 23:07:42 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:42] "[32mGET /logout HTTP/1.1[0m" 302 -
+2026-03-17 23:07:42 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:42] "GET /login HTTP/1.1" 200 -
+2026-03-17 23:07:48 - INFO - Usuário master autenticado com sucesso.
+2026-03-17 23:07:48 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:48] "[32mPOST /login HTTP/1.1[0m" 302 -
+2026-03-17 23:07:49 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:49] "GET /menu_master HTTP/1.1" 200 -
+2026-03-17 23:07:49 - INFO - 127.0.0.1 - - [17/Mar/2026 23:07:49] "GET /dashboard HTTP/1.1" 200 -

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Comercial | Vendas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        :root {
+            --visa-blue: #022855;
+            --visa-gold: #00aaf8;
+            --private-green: #022855;
+            --private-light: #00aaf8;
+            --bg: #f5f8fd;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --text-lighter: #94a3b8;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --shadow-sm: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --transition: all 0.2s ease;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 32px;
+        }
+
+        .dashboard {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        /* Header Refinado */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 32px;
+        }
+
+        .header-left h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--visa-blue);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .header-left p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 12px;
+        }
+
+        .date-badge {
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-badge {
+            width: 44px;
+            height: 44px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--visa-blue);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .notification-badge:hover {
+            border-color: var(--visa-gold);
+            transform: scale(1.02);
+        }
+
+        /* Cards KPI - Mais Limpos */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            transition: var(--transition);
+        }
+
+        .kpi-card:hover {
+            border-color: var(--visa-gold);
+            box-shadow: var(--shadow-md);
+        }
+
+        .kpi-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            margin-bottom: 12px;
+        }
+
+        .kpi-main {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--visa-blue);
+            line-height: 1;
+        }
+
+        .kpi-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: #f0fdf4;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #10b981;
+        }
+
+        .kpi-trend.down {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        .kpi-progress {
+            margin-top: 16px;
+            height: 4px;
+            background: var(--border-light);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .kpi-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--visa-blue), var(--visa-gold));
+            border-radius: 100px;
+            width: 78%;
+        }
+
+        /* Grid Principal */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Card Gráfico */
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .card-header h3 {
+            color: var(--visa-blue);
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header h3 span {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .period-selector {
+            display: flex;
+            gap: 8px;
+            background: var(--border-light);
+            padding: 4px;
+            border-radius: 40px;
+        }
+
+        .period-option {
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .period-option.active {
+            background: white;
+            color: var(--visa-blue);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Gráfico de Linhas Simples */
+        .chart-container {
+            margin-top: 20px;
+        }
+
+        .chart-lines {
+            display: flex;
+            align-items: flex-end;
+            height: 180px;
+            gap: 8px;
+        }
+
+        .chart-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bars-group {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            height: 140px;
+            align-items: flex-end;
+        }
+
+        .bar-meta {
+            width: 20px;
+            background: var(--visa-blue);
+            opacity: 0.2;
+            border-radius: 6px 6px 0 0;
+            height: 60%;
+        }
+
+        .bar-real {
+            width: 20px;
+            background: var(--visa-gold);
+            border-radius: 6px 6px 0 0;
+            height: 80%;
+            transition: var(--transition);
+        }
+
+        .chart-column:hover .bar-real {
+            opacity: 0.9;
+            transform: scaleX(1.1);
+        }
+
+        .chart-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .chart-value {
+            font-size: 0.75rem;
+            color: var(--text-lighter);
+        }
+
+        /* Wallet Card - Mais Clean */
+        .wallet-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .wallet-stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 16px 0;
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .wallet-stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .wallet-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .wallet-stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--visa-blue);
+            margin-top: 4px;
+        }
+
+        .client-list {
+            list-style: none;
+        }
+
+        .client-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+        }
+
+        .client-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--visa-blue), var(--visa-gold));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .client-info {
+            flex: 1;
+        }
+
+        .client-name {
+            font-weight: 500;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .client-category {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .client-value {
+            font-weight: 600;
+            color: var(--visa-blue);
+            font-size: 0.95rem;
+        }
+
+        /* Tabela Refinada */
+        .sales-table {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            margin-top: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 16px 12px;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-concluido {
+            background: #f0fdf4;
+            color: #10b981;
+        }
+
+        .status-pendente {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        .status-andamento {
+            background: #f0f9ff;
+            color: var(--visa-gold);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .status-concluido .status-dot { background: #10b981; }
+        .status-pendente .status-dot { background: #ef4444; }
+        .status-andamento .status-dot { background: var(--visa-gold); }
+
+        .product-badge {
+            background: var(--border-light);
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* Métricas Rápidas */
+        .quick-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .metric-item {
+            background: var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .metric-icon {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--visa-blue);
+        }
+
+        .metric-info h4 {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            font-weight: 400;
+        }
+
+        .metric-info p {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--visa-blue);
+        }
+
+        /* Responsividade */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+            .quick-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Header Refinado -->
+        <div class="header">
+            <div class="header-left">
+                <h1>Dashboard Comercial - 🚧 Em construção</h1>
+                <p>Visualize seus resultados e acompanhe o desempenho da equipe</p>
+            </div>
+            <div class="header-right">
+                <div class="date-badge">
+                    <span>📅</span>
+                    17 de Março, 2026
+                </div>
+                <div class="notification-badge">
+                    <span>🔔</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">Receita Total</div>
+                <div class="kpi-main">
+                    <span class="kpi-value">R$ 2.8M</span>
+                    <span class="kpi-trend">↑ 12,5%</span>
+                </div>
+                <div class="kpi-progress">
+                    <div class="kpi-progress-bar" style="width: 78%"></div>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 8px;">
+                    Meta: R$ 3.6M
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Ticket Médio</div>
+                <div class="kpi-main">
+                    <span class="kpi-value">R$ 1.950</span>
+                    <span class="kpi-trend">↑ 8,2%</span>
+                </div>
+                <div style="margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+                        <span>vs mês anterior</span>
+                        <span style="color: var(--visa-blue);">+ R$ 148</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Clientes Ativos</div>
+                <div class="kpi-main">
+                    <span class="kpi-value">1.432</span>
+                    <span class="kpi-trend">↑ 5,3%</span>
+                </div>
+                <div style="display: flex; gap: 16px; margin-top: 16px; font-size: 0.8rem;">
+                    <div>
+                        <span style="color: var(--text-light);">Novos</span>
+                        <span style="color: var(--visa-blue); font-weight: 600; margin-left: 4px;">+84</span>
+                    </div>
+                    <div>
+                        <span style="color: var(--text-light);">Recorrentes</span>
+                        <span style="color: var(--visa-blue); font-weight: 600; margin-left: 4px;">1.348</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-label">Conversão</div>
+                <div class="kpi-main">
+                    <span class="kpi-value">23,8%</span>
+                    <span class="kpi-trend down">↓ 1,2%</span>
+                </div>
+                <div style="margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+                        <span>Leads no funil</span>
+                        <span style="color: var(--visa-blue);">245</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Gráfico -->
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>
+                        Vendas por período
+                        <span>Meta vs Realizado</span>
+                    </h3>
+                    <div class="period-selector">
+                        <span class="period-option active">Semana</span>
+                        <span class="period-option">Mês</span>
+                        <span class="period-option">Ano</span>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-lines">
+                        <div class="chart-column">
+                            <div class="bars-group">
+                                <div class="bar-meta" style="height: 45%"></div>
+                                <div class="bar-real" style="height: 55%"></div>
+                            </div>
+                            <span class="chart-label">Seg</span>
+                            <span class="chart-value">R$ 32k</span>
+                        </div>
+                        <div class="chart-column">
+                            <div class="bars-group">
+                                <div class="bar-meta" style="height: 55%"></div>
+                                <div class="bar-real" style="height: 62%"></div>
+                            </div>
+                            <span class="chart-label">Ter</span>
+                            <span class="chart-value">R$ 38k</span>
+                        </div>
+                        <div class="chart-column">
+                            <div class="bars-group">
+                                <div class="bar-meta" style="height: 48%"></div>
+                                <div class="bar-real" style="height: 70%"></div>
+                            </div>
+                            <span class="chart-label">Qua</span>
+                            <span class="chart-value">R$ 45k</span>
+                        </div>
+                        <div class="chart-column">
+                            <div class="bars-group">
+                                <div class="bar-meta" style="height: 62%"></div>
+                                <div class="bar-real" style="height: 82%"></div>
+                            </div>
+                            <span class="chart-label">Qui</span>
+                            <span class="chart-value">R$ 52k</span>
+                        </div>
+                        <div class="chart-column">
+                            <div class="bars-group">
+                                <div class="bar-meta" style="height: 58%"></div>
+                                <div class="bar-real" style="height: 68%"></div>
+                            </div>
+                            <span class="chart-label">Sex</span>
+                            <span class="chart-value">R$ 42k</span>
+                        </div>
+                        <div class="chart-column">
+                            <div class="bars-group">
+                                <div class="bar-meta" style="height: 35%"></div>
+                                <div class="bar-real" style="height: 42%"></div>
+                            </div>
+                            <span class="chart-label">Sáb</span>
+                            <span class="chart-value">R$ 25k</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Métricas Rápidas -->
+                <div class="quick-metrics">
+                    <div class="metric-item">
+                        <div class="metric-icon">📈</div>
+                        <div class="metric-info">
+                            <h4>Melhor dia</h4>
+                            <p>Quinta-feira</p>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-icon">💰</div>
+                        <div class="metric-info">
+                            <h4>Média diária</h4>
+                            <p>R$ 39k</p>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-icon">🎯</div>
+                        <div class="metric-info">
+                            <h4>Meta da semana</h4>
+                            <p>82%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carteira de Clientes -->
+            <div class="wallet-card">
+                <div class="card-header">
+                    <h3>📋 Carteira de Clientes</h3>
+                </div>
+
+                <div class="wallet-stats">
+                    <div class="wallet-stat-item">
+                        <div class="wallet-stat-label">Total</div>
+                        <div class="wallet-stat-value">1.432</div>
+                    </div>
+                    <div class="wallet-stat-item">
+                        <div class="wallet-stat-label">Ativos</div>
+                        <div class="wallet-stat-value">1.284</div>
+                    </div>
+                    <div class="wallet-stat-item">
+                        <div class="wallet-stat-label">Inativos</div>
+                        <div class="wallet-stat-value">148</div>
+                    </div>
+                </div>
+
+                <ul class="client-list">
+                    <li class="client-item">
+                        <div class="client-avatar">EM</div>
+                        <div class="client-info">
+                            <div class="client-name">Empresa Master</div>
+                            <div class="client-category">Corporate • Última compra há 2 dias</div>
+                        </div>
+                        <div class="client-value">R$ 450k</div>
+                    </li>
+                    <li class="client-item">
+                        <div class="client-avatar">TC</div>
+                        <div class="client-info">
+                            <div class="client-name">Tech Corp</div>
+                            <div class="client-category">Tecnologia • Última compra há 5 dias</div>
+                        </div>
+                        <div class="client-value">R$ 380k</div>
+                    </li>
+                    <li class="client-item">
+                        <div class="client-avatar">GS</div>
+                        <div class="client-info">
+                            <div class="client-name">Global Solutions</div>
+                            <div class="client-category">Consultoria • Última compra há 7 dias</div>
+                        </div>
+                        <div class="client-value">R$ 295k</div>
+                    </li>
+                    <li class="client-item">
+                        <div class="client-avatar">IN</div>
+                        <div class="client-info">
+                            <div class="client-name">Indústrias Novo</div>
+                            <div class="client-category">Industrial • Última compra há 9 dias</div>
+                        </div>
+                        <div class="client-value">R$ 210k</div>
+                    </li>
+                    <li class="client-item">
+                        <div class="client-avatar">CM</div>
+                        <div class="client-info">
+                            <div class="client-name">Comercial MGM</div>
+                            <div class="client-category">Varejo • Última compra há 12 dias</div>
+                        </div>
+                        <div class="client-value">R$ 185k</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tabela de Vendas -->
+        <div class="sales-table">
+            <div class="card-header">
+                <h3>📊 Últimas transações</h3>
+                <div class="period-selector">
+                    <span class="period-option active">Hoje</span>
+                    <span class="period-option">Semana</span>
+                    <span class="period-option">Mês</span>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Produto/Serviço</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="font-weight: 500;">Empresa Master</span>
+                                </div>
+                            </td>
+                            <td><span class="product-badge">Consultoria Premium</span></td>
+                            <td style="font-weight: 600; color: var(--visa-blue);">R$ 45.000</td>
+                            <td>
+                                <span class="status status-concluido">
+                                    <span class="status-dot"></span>
+                                    Concluído
+                                </span>
+                            </td>
+                            <td style="color: var(--text-light);">17/03/2026</td>
+                        </tr>
+                        <tr>
+                            <td>Tech Corp</td>
+                            <td><span class="product-badge">Software Enterprise</span></td>
+                            <td style="font-weight: 600; color: var(--visa-blue);">R$ 32.500</td>
+                            <td>
+                                <span class="status status-andamento">
+                                    <span class="status-dot"></span>
+                                    Em andamento
+                                </span>
+                            </td>
+                            <td style="color: var(--text-light);">16/03/2026</td>
+                        </tr>
+                        <tr>
+                            <td>Global Solutions</td>
+                            <td><span class="product-badge">Treinamento</span></td>
+                            <td style="font-weight: 600; color: var(--visa-blue);">R$ 28.000</td>
+                            <td>
+                                <span class="status status-concluido">
+                                    <span class="status-dot"></span>
+                                    Concluído
+                                </span>
+                            </td>
+                            <td style="color: var(--text-light);">15/03/2026</td>
+                        </tr>
+                        <tr>
+                            <td>Indústrias Novo</td>
+                            <td><span class="product-badge">Manutenção Anual</span></td>
+                            <td style="font-weight: 600; color: var(--visa-blue);">R$ 18.750</td>
+                            <td>
+                                <span class="status status-pendente">
+                                    <span class="status-dot"></span>
+                                    Pendente
+                                </span>
+                            </td>
+                            <td style="color: var(--text-light);">14/03/2026</td>
+                        </tr>
+                        <tr>
+                            <td>Comercial MGM</td>
+                            <td><span class="product-badge">Licença Software</span></td>
+                            <td style="font-weight: 600; color: var(--visa-blue);">R$ 22.300</td>
+                            <td>
+                                <span class="status status-concluido">
+                                    <span class="status-dot"></span>
+                                    Concluído
+                                </span>
+                            </td>
+                            <td style="color: var(--text-light);">13/03/2026</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

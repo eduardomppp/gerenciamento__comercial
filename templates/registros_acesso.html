@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logs de Acesso</title>
+    <style>
+        /* Reset básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .logs-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+            border-left: 5px solid #022855;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #022855;
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: center;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .filter-group input, 
+        .filter-group select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .filter-group input:focus {
+            outline: none;
+            border-color: #00aaf8;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #022855;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #00aaf8;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .log-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .log-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .log-field {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .log-field strong {
+            color: #555;
+            font-weight: 500;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 10px;
+        }
+
+        .pagination a, 
+        .pagination span {
+            padding: 8px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .pagination a {
+            background-color: #022855;
+            color: white;
+        }
+
+        .pagination a:hover {
+            background-color: #00aaf8;
+        }
+
+        .pagination span.current {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 30px;
+            color: #6c757d;
+            font-size: 18px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .logs-container {
+                padding: 20px;
+            }
+            
+            .log-item {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .log-field {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logs-container">
+            <h2>Registros de Acesso</h2>
+
+            <!-- Filtros -->
+            <form method="GET" action="{{ url_for('routes_bp.registros_acesso') }}">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="usuario">Usuário</label>
+                        <input type="text" id="usuario" name="usuario" 
+                               value="{{ usuario_filtro if usuario_filtro }}" 
+                               placeholder="Filtrar por usuário">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="data_inicio">Data Início</label>
+                        <input type="date" id="data_inicio" name="data_inicio" 
+                               value="{{ data_inicio_filtro if data_inicio_filtro }}">
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="data_fim">Data Fim</label>
+                        <input type="date" id="data_fim" name="data_fim" 
+                               value="{{ data_fim_filtro if data_fim_filtro }}">
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                    <button type="button" class="btn btn-secondary" onclick="downloadCSV()">Exportar CSV</button>
+                    <a href="{{ url_for('routes_bp.registros_acesso') }}" class="btn btn-secondary">Limpar Filtros</a>
+                </div>
+            </form>
+
+            <!-- Lista de Registros -->
+            <div id="logsContainer">
+                {% if registros.items %}
+                    {% for registro in registros.items %}
+                        <div class="log-item">
+                            <div class="log-field">
+                                <strong>Usuário:</strong> {{ registro.usuario }}
+                            </div>
+                            <div class="log-field">
+                                <strong>Ação:</strong> {{ registro.tipo_acao }}
+                            </div>
+                            <div class="log-field">
+                                <strong>IP:</strong> {{ registro.ip or 'N/A' }}
+                            </div>
+                            <div class="log-field">
+                                <strong>Data/Hora:</strong> {{ registro.data_hora.astimezone().strftime('%d/%m/%Y %H:%M:%S') }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    
+                    <!-- Paginação -->
+                    <div class="pagination">
+                        {% if registros.has_prev %}
+                            <a href="{{ url_for('routes_bp.registros_acesso', page=registros.prev_num, 
+                                              usuario=usuario_filtro, 
+                                              data_inicio=data_inicio_filtro, 
+                                              data_fim=data_fim_filtro) }}">Anterior</a>
+                        {% endif %}
+                        
+                        {% for page_num in registros.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if registros.page == page_num %}
+                                    <span class="current">{{ page_num }}</span>
+                                {% else %}
+                                    <a href="{{ url_for('routes_bp.registros_acesso', page=page_num,
+                                                      usuario=usuario_filtro,
+                                                      data_inicio=data_inicio_filtro,
+                                                      data_fim=data_fim_filtro) }}">{{ page_num }}</a>
+                                {% endif %}
+                            {% else %}
+                                <span>...</span>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if registros.has_next %}
+                            <a href="{{ url_for('routes_bp.registros_acesso', page=registros.next_num,
+                                              usuario=usuario_filtro,
+                                              data_inicio=data_inicio_filtro,
+                                              data_fim=data_fim_filtro) }}">Próxima</a>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="no-records">
+                        Nenhum registro de acesso encontrado.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Função para baixar os dados como CSV
+        function downloadCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Usuário,Ação,IP,Data/Hora\n";
+
+            {% for registro in registros.items %}
+                csvContent += `"{{ registro.usuario }}","{{ registro.tipo_acao }}","{{ registro.ip or 'N/A' }}","{{ registro.data_hora.strftime('%d/%m/%Y %H:%M:%S') }}"\n`;
+            {% endfor %}
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'logs_acesso.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+
+        // Adicionar listener para teclas
+        document.addEventListener('keydown', bloquearTeclas);
+
+        // Detecção básica de DevTools (somente aviso)
+        setInterval(function() {
+            if (window.outerWidth - window.innerWidth > 100 || window.outerHeight - window.innerHeight > 100) {
+                console.log("⚠️ Ferramentas de desenvolvedor detectadas");
+            }
+        }, 1000);
+    </script>
+</body>
+
+</html>
